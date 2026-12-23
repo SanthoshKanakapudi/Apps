@@ -1,0 +1,1573 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0">
+<title>The Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@400;600;700&family=Ramabhadra&family=Mandali&family=Tiro+Telugu&family=Peddana&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5f0;--surface:#fff;--surface2:#f0eee8;--text:#22251f;--muted:#74776e;
+  --line:#e7e4dc;--accent:#426b59;--accent2:#e8f0eb;--shadow:0 12px 35px rgba(35,45,38,.14);
+  --verse-size:18px;--verse-lh:1.95;
+  --verse-font:"Noto Sans Telugu",system-ui,-apple-system,"Nirmala UI",sans-serif;
+}
+[data-theme="dark"]{--bg:#121514;--surface:#1c211f;--surface2:#252c29;--text:#edf2ee;--muted:#9ea9a2;--line:#313b36;--accent:#8ec7a4;--accent2:#25382e;--shadow:0 12px 35px rgba(0,0,0,.38)}
+[data-theme="sepia"]{--bg:#f3ead8;--surface:#fbf4e7;--surface2:#eee2cc;--text:#3b3024;--muted:#85745f;--line:#e1d2b9;--accent:#8b6038;--accent2:#ead9bd}
+[data-theme="forest"]{--bg:#0f1c17;--surface:#172720;--surface2:#21362c;--text:#e7f3e9;--muted:#a2b7a7;--line:#31493a;--accent:#9bd0a7;--accent2:#274233}
+[data-theme="ocean"]{--bg:#0f1a28;--surface:#182738;--surface2:#22354a;--text:#e9f3ff;--muted:#a5b8cd;--line:#32485d;--accent:#8dc9ed;--accent2:#233b52}
+[data-theme="gold"]{--bg:#0c0c0b;--surface:#161513;--surface2:#22201b;--text:#f6f0e1;--muted:#b4a583;--line:#342d1e;--accent:#d4af37;--accent2:#2c2512;--shadow:0 12px 35px rgba(0,0,0,.5)}
+[data-theme="purple"]{--bg:#120d1d;--surface:#1c142d;--surface2:#271d3d;--text:#f3ecff;--muted:#b3a1d1;--line:#3a2c59;--accent:#b688ff;--accent2:#2e204a;--shadow:0 12px 35px rgba(0,0,0,.5)}
+[data-theme="amber"]{--bg:#18120a;--surface:#241b0f;--surface2:#312515;--text:#fdf3e1;--muted:#c7ad84;--line:#47351e;--accent:#f59e0b;--accent2:#3d2b11;--shadow:0 12px 35px rgba(0,0,0,.45)}
+[data-theme="silver"]{--bg:#111317;--surface:#1b1f25;--surface2:#252a32;--text:#eef2f7;--muted:#a3acb8;--line:#363d48;--accent:#c4cbd6;--accent2:#2b323d;--shadow:0 12px 35px rgba(0,0,0,.45)}
+[data-theme="legacy"]{--bg:#f5efe2;--surface:#fcf8ee;--surface2:#ece3cf;--text:#2e241b;--muted:#756352;--line:#dacdb5;--accent:#7a2e2e;--accent2:#ebdada}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Noto Sans Telugu","Nirmala UI",sans-serif;
+  transition:background-color .4s ease,color .4s ease;
+  overscroll-behavior-y:none;
+}
+body.modal-open{overflow:hidden;touch-action:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent}
+.hidden{display:none!important}
+
+#appLoader{
+  position:fixed;inset:0;z-index:100;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .3s ease,visibility .3s ease;
+}
+#appLoader.done{opacity:0;visibility:hidden;pointer-events:none}
+.spinner{
+  width:38px;height:38px;border-radius:50%;
+  border:3px solid var(--line);border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loaderText{font-size:13px;color:var(--muted)}
+#loaderFallback{margin-top:8px;text-align:center}
+
+.app{max-width:980px;margin:auto;min-height:100dvh;padding-bottom:88px}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:9px 12px;display:flex;align-items:center;gap:8px;
+  transition:transform .28s ease;
+}
+.topbar.nav-hidden{transform:translateY(-100%)}
+.iconbtn{
+  width:36px;height:36px;border-radius:11px;background:var(--surface);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:16px;flex-shrink:0;
+}
+.iconbtn:active{transform:scale(.94)}
+.brand{min-width:0;flex:1}
+.brand strong{display:block;font-size:18px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:5px;align-items:center;position:relative}
+.pillbtn{padding:7px 10px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;height:36px;display:grid;place-items:center}
+
+/* Reader Bar */
+.reader-bar{
+  position:sticky;top:55px;z-index:18;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:8px 10px;display:flex;align-items:center;gap:6px;
+  transition:transform .28s ease;
+}
+.reader-bar.nav-hidden{transform:translateY(-115px)}
+.arrow{
+  width:36px;height:36px;border-radius:11px;background:var(--accent2);
+  color:var(--accent);font-size:20px;font-weight:700;display:grid;place-items:center;flex-shrink:0;
+}
+.passage-btn{
+  flex:1;min-width:0;height:36px;padding:0 12px;border-radius:11px;
+  background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px;
+}
+.passage-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.passage-btn .ch-pill{color:var(--accent);font-weight:800;flex-shrink:0}
+
+/* Popovers */
+.font-popover,.theme-popover,.account-popover{
+  position:fixed;top:58px;right:12px;z-index:35;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:12px 14px;width:248px;
+  animation:fadeIn .16s ease;
+}
+.account-popover{right:auto;left:12px}
+.font-popover .fp-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px}
+.font-popover input[type=range]{width:100%}
+.popover-section-title{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin:8px 0 6px}
+.popover-section-title:first-child{margin-top:0}
+.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.mode-row button{
+  padding:7px 4px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);font-size:11px;font-weight:700;text-align:center;
+}
+.mode-row button.active{background:var(--accent2);color:var(--accent);border-color:var(--accent)}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.theme-grid button{
+  padding:7px 9px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);font-size:12px;font-weight:600;text-align:left;
+  display:flex;align-items:center;gap:6px;
+}
+.theme-grid button .swatch{width:11px;height:11px;border-radius:50%;flex-shrink:0;border:1px solid rgba(128,128,128,.35)}
+.theme-grid button.active{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
+.account-menu{display:flex;flex-direction:column;gap:6px}
+.account-menu button{
+  width:100%;text-align:left;padding:10px 12px;border-radius:11px;
+  background:var(--surface2);border:1px solid var(--line);font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+.account-menu .acct-sub{font-size:11px;color:var(--muted);padding:0 2px 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+
+main{padding:0}
+#searchPage,#savedPage,#settingsPage{padding:12px 12px 24px}
+.page{display:none;animation:fadeIn .18s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Verse List */
+.verse-list{padding:6px 10px 28px;touch-action:pan-y;font-family:var(--verse-font)}
+.verse{
+  display:flex;gap:10px;padding:10px 6px;border-radius:9px;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  line-height:var(--verse-lh);font-size:var(--verse-size);
+  transition:background-color .2s,outline .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.verse:last-child{border-bottom:0}
+.verse-num{
+  color:var(--accent);font-weight:800;font-size:11px;min-width:26px;height:25px;
+  border-radius:7px;background:var(--accent2);display:grid;place-items:center;
+  flex-shrink:0;margin-top:4px;font-family:system-ui,-apple-system,sans-serif;
+}
+.verse-text{flex:1;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.verse-bm-dot{color:var(--accent);font-size:12px;margin-left:5px}
+
+/* Basic (temp/session) & Colored Highlights */
+.verse.highlight-basic{background:color-mix(in srgb,var(--accent) 18%,transparent);outline:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.verse.highlight-yellow{background:rgba(255,220,90,.28)}
+.verse.highlight-green{background:rgba(100,210,125,.24)}
+.verse.highlight-blue{background:rgba(90,165,245,.24)}
+.verse.highlight-pink{background:rgba(245,125,170,.24)}
+.verse.highlight-purple{background:rgba(170,125,245,.24)}
+.verse.picker-highlight{outline:2px solid var(--accent);box-shadow:0 0 0 4px var(--accent2)}
+
+/* Highlight Brush Floating Bar */
+.brush-bar{
+  position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:26;
+  background:var(--text);color:var(--bg);border-radius:16px;padding:8px 12px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);
+  max-width:calc(100% - 24px);font-size:12px;font-weight:700;
+}
+.brush-bar button{padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font-weight:700;font-size:12px}
+.brush-bar .bdot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.5);padding:0}
+.brush-bar .bdot.active{outline:2px solid var(--bg);outline-offset:1px}
+
+/* Cards & Settings */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px}
+.card h2,.card h3{margin:0 0 11px;font-size:15px}
+.page-title{margin:4px 2px 12px;font-size:20px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.setting-row:first-of-type{border-top:0;padding-top:2px}
+.setting-row small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
+input[type=range]{width:130px;accent-color:var(--accent)}
+select.styled-select{
+  width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--text);font-size:13px;font-weight:600;outline:none;margin-top:6px;
+}
+.theme-options,.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip,.theme-options button{
+  padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:12px;font-weight:600;
+}
+.chip.active,.theme-options button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme="gold"] .chip.active,[data-theme="gold"] .theme-options button.active,[data-theme="gold"] .primary,
+[data-theme="amber"] .chip.active,[data-theme="amber"] .theme-options button.active,[data-theme="amber"] .primary,
+[data-theme="silver"] .chip.active,[data-theme="silver"] .theme-options button.active,[data-theme="silver"] .primary{color:#111}
+
+.primary{background:var(--accent);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:13px}
+.secondary{background:var(--surface2);border:1px solid var(--line);padding:9px 13px;border-radius:12px;font-weight:600;font-size:13px}
+.danger{background:#c0392b;color:#fff;padding:9px 13px;border-radius:12px;font-weight:700;font-size:13px}
+
+/* Search */
+.search-input-wrap{display:flex;gap:8px;margin-bottom:10px}
+.search-input-wrap input{
+  flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface2);color:var(--text);font-size:14px;outline:none;
+}
+.search-meta{font-size:12px;color:var(--muted);margin:8px 2px}
+.result-item{
+  display:block;width:100%;text-align:left;padding:11px;margin-bottom:8px;
+  background:var(--surface2);border:1px solid var(--line);border-radius:13px;
+}
+.result-item small{display:block;color:var(--accent);font-weight:700;font-size:11px;margin-bottom:4px}
+.result-item span{font-size:14px;line-height:1.55;display:block;font-family:var(--verse-font)}
+mark.hl{background:rgba(255,214,64,.5);color:inherit;border-radius:4px;padding:0 2px}
+
+/* Saved Hub: Bookmarks & Google Keep Notes */
+.saved-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.saved-tab{padding:10px 8px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+.saved-tab.active{background:var(--accent2);color:var(--accent);border-color:var(--accent)}
+.saved-item{padding:11px;margin-bottom:8px;border-radius:13px;background:var(--surface2);border:1px solid var(--line)}
+.saved-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.saved-item-head b{font-size:13px;color:var(--accent)}
+.saved-item-text{font-size:14px;line-height:1.55;cursor:pointer;font-family:var(--verse-font)}
+.empty-state{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px;line-height:1.6}
+
+/* Keep-style Notes Grid */
+.notes-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.notes-grid{grid-template-columns:1fr 1fr}}
+.keep-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:13px;cursor:pointer;transition:transform .15s,border-color .2s;
+  display:flex;flex-direction:column;gap:6px;
+}
+.keep-card:hover{border-color:var(--accent)}
+.keep-card:active{transform:scale(.99)}
+.keep-title{font-size:15px;font-weight:700;margin:0}
+.keep-meta{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.keep-meta span{background:var(--surface2);padding:2px 7px;border-radius:6px}
+.keep-body{
+  font-size:13px;line-height:1.55;color:var(--text);white-space:pre-wrap;
+  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;
+  font-family:var(--verse-font);
+}
+
+/* Floating + Button for Notes */
+.fab{
+  position:fixed;right:18px;bottom:82px;z-index:24;
+  width:56px;height:56px;border-radius:18px;background:var(--accent);color:#fff;
+  font-size:28px;font-weight:400;display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);transition:transform .2s;
+}
+[data-theme="gold"] .fab,[data-theme="amber"] .fab,[data-theme="silver"] .fab{color:#111}
+.fab:active{transform:scale(.92)}
+
+/* Bottom Nav */
+.bottomnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:color-mix(in srgb,var(--surface) 95%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+  transition:transform .28s ease;
+}
+.bottomnav.nav-hidden{transform:translateY(100%)}
+.navinner{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.navitem{padding:7px 4px;border-radius:12px;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.navitem span{font-size:17px;line-height:1}
+.navitem.active{background:var(--accent2);color:var(--accent)}
+
+/* Modals */
+.modalback{
+  display:none;position:fixed;inset:0;z-index:40;background:rgba(10,15,12,.58);
+  align-items:flex-end;justify-content:center;padding:0;overscroll-behavior:contain;
+}
+.modalback.open{display:flex}
+#pickerModal{z-index:55}
+.modal,.action-sheet,.note-modal{
+  width:min(760px,100%);height:84dvh;max-height:84dvh;background:var(--surface);
+  border-radius:22px 22px 0 0;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;overflow:hidden;animation:slideUp .22s ease;
+}
+.action-sheet{height:auto;max-height:84dvh}
+.note-modal{height:88dvh;max-height:88dvh}
+@media(min-width:700px){
+  .modalback{align-items:center;padding:16px}
+  .modal,.action-sheet,.note-modal{border-radius:22px}
+  .modal{height:76dvh}
+  .note-modal{height:82dvh}
+}
+@keyframes slideUp{from{transform:translateY(28px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.modalhead{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0}
+.modalhead h2{font-size:16px;margin:0}
+.modalhead p{font-size:11px;color:var(--muted);margin:2px 0 0}
+
+/* Picker */
+.picker-tools{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.picker-tools input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);font-size:13px;outline:none}
+.modalbody{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr .75fr .75fr;overflow:hidden}
+.pickcol{min-width:0;min-height:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-right:1px solid var(--line);padding:6px}
+.pickcol:last-child{border:0}
+.coltitle{position:sticky;top:-6px;background:var(--surface);padding:6px 5px 8px;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;z-index:2}
+.pickrow{width:100%;display:flex;align-items:center;gap:6px;text-align:left;padding:9px 7px;border-radius:10px;font-size:13px}
+.pickrow.center{justify-content:center;font-weight:600}
+.pickrow:hover,.pickrow.selected{background:var(--accent2);color:var(--accent);font-weight:700}
+.pickrow.testament-old{border-left:3px solid #c59a42}
+.pickrow.testament-new{border-left:3px solid #5a9acb}
+.serial{font-size:10px;color:var(--muted);min-width:18px;text-align:right;flex-shrink:0}
+
+/* Note Editor Body */
+.note-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.note-field{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface2);color:var(--text);font-size:14px;outline:none;
+}
+.note-field:focus{border-color:var(--accent)}
+.note-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note-textarea{
+  flex:1;min-height:200px;width:100%;padding:12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface2);color:var(--text);font-size:14px;
+  line-height:1.6;resize:none;outline:none;font-family:var(--verse-font);
+}
+.note-foot{
+  border-top:1px solid var(--line);padding:11px 16px calc(11px + env(safe-area-inset-bottom));
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;
+}
+
+/* Verse Action Sheet */
+.action-body{padding:14px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.action-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.action-buttons button{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font-size:12px;font-weight:600}
+.color-palette{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.color-palette button.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+.color-palette button.dot.active{outline:2px solid var(--accent);outline-offset:2px}
+.color-palette [data-color="yellow"]{background:#ffe27a}
+.color-palette [data-color="green"]{background:#9cdda8}
+.color-palette [data-color="blue"]{background:#91caff}
+.color-palette [data-color="pink"]{background:#ffabc9}
+.color-palette [data-color="purple"]{background:#c8a7ff}
+
+.toast{
+  position:fixed;bottom:84px;left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);padding:9px 15px;border-radius:12px;
+  font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:80;white-space:nowrap;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="appLoader" aria-live="polite">
+  <div class="spinner" id="loaderSpinner"></div>
+  <div id="loaderText">Loading...</div>
+  <div id="loaderFallback" class="hidden">
+    <button class="primary" id="chooseBibleLoader">Choose JSON</button>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <button class="iconbtn" id="accountBtn" aria-label="Account & Backup" title="Account & Backup">👤</button>
+    <div class="brand"><strong>The Bible</strong></div>
+    <div class="actions">
+      <button class="iconbtn" id="fontBtn" title="Font Size" aria-label="Font Size">Aa</button>
+      <button class="pillbtn" id="langBtn">తెలుగు</button>
+      <button class="iconbtn" id="themeBtn" aria-label="Theme (Hold for modes)" title="Tap: Light/Dark · Hold: Themes">☾</button>
+    </div>
+  </header>
+
+  <!-- Quick Font Popover -->
+  <div class="font-popover hidden" id="fontPopover">
+    <div class="fp-head"><span>Font size</span><span id="fpVal">18px</span></div>
+    <input id="fontRangeQuick" type="range" min="14" max="30" value="18">
+    <small style="display:block;color:var(--muted);font-size:10px;margin-top:6px">Tip: Pinch with two fingers on verses to zoom</small>
+  </div>
+
+  <!-- Hold Theme Popover (System / Light / Dark + Themes) -->
+  <div class="theme-popover hidden" id="themePopover">
+    <div class="popover-section-title">Mode</div>
+    <div class="mode-row" id="modeQuickRow">
+      <button data-mode-choice="system">System</button>
+      <button data-mode-choice="light">Light</button>
+      <button data-mode-choice="dark">Dark</button>
+    </div>
+    <div class="popover-section-title">Themes</div>
+    <div class="theme-grid" id="themeQuickGrid"></div>
+  </div>
+
+  <!-- Account / Backup / Sync Popover -->
+  <div class="account-popover hidden" id="accountPopover">
+    <div class="acct-sub" id="acctStatus">Local Storage (Offline)</div>
+    <div class="account-menu">
+      <button id="acctExportBtn">⬇ Backup Data (.json)</button>
+      <button id="acctImportBtn">⬆ Restore Backup (.json)</button>
+      <button id="acctSyncBtn">☁ Drive Sync (Soon)</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- READ PAGE -->
+    <section class="page active" id="homePage">
+      <div class="reader-bar" id="readerBar">
+        <button class="arrow" id="prevChapter" aria-label="Previous chapter">‹</button>
+        <button class="passage-btn" id="passageSelectBtn">
+          <span id="bookName">—</span>
+          <span class="ch-pill" id="chapterNum">—</span>
+        </button>
+        <button class="arrow" id="nextChapter" aria-label="Next chapter">›</button>
+      </div>
+      <div class="verse-list" id="verseList"></div>
+    </section>
+
+    <!-- SEARCH PAGE -->
+    <section class="page" id="searchPage">
+      <h1 class="page-title" id="searchPageTitle">Search</h1>
+      <div class="card">
+        <div class="search-input-wrap">
+          <input id="bibleSearch" type="search" placeholder="వచనాలు వెతకండి / Search verses...">
+          <button class="secondary" id="clearSearchBtn">×</button>
+        </div>
+        <div class="chip-row" id="searchFilters">
+          <button class="chip active" data-sfilter="all">All</button>
+          <button class="chip" data-sfilter="old">Old</button>
+          <button class="chip" data-sfilter="new">New</button>
+          <button class="chip" data-sfilter="book">This Book</button>
+        </div>
+        <div class="search-meta" id="searchMeta"></div>
+        <div id="searchResults"></div>
+      </div>
+    </section>
+
+    <!-- SAVED PAGE (Bookmarks + Google Keep Notes) -->
+    <section class="page" id="savedPage">
+      <h1 class="page-title" id="savedPageTitle">Saved</h1>
+      <div class="saved-tabs">
+        <button class="saved-tab active" data-stab="bookmarks" id="tabBookmarks">Bookmarks</button>
+        <button class="saved-tab" data-stab="notes" id="tabNotes">Notes</button>
+      </div>
+
+      <!-- Bookmarks & Colored Highlights Section -->
+      <div id="bookmarksSection">
+        <div class="chip-row" id="bmFilterRow" style="margin-bottom:10px">
+          <button class="chip active" data-bmf="all">All</button>
+          <button class="chip" data-bmf="saved">Saved</button>
+          <button class="chip" data-bmf="colored">Highlights</button>
+          <button class="chip" data-bmf="yellow">Yellow</button>
+          <button class="chip" data-bmf="green">Green</button>
+          <button class="chip" data-bmf="blue">Blue</button>
+          <button class="chip" data-bmf="pink">Pink</button>
+          <button class="chip" data-bmf="purple">Purple</button>
+        </div>
+        <div id="savedBookmarksList"></div>
+      </div>
+
+      <!-- Notes (Google Keep-style) Section -->
+      <div id="notesSection" class="hidden">
+        <div class="notes-grid" id="notesGrid"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS PAGE -->
+    <section class="page" id="settingsPage">
+      <h1 class="page-title" id="settingsTitle">Settings</h1>
+
+      <div class="card">
+        <h3 id="readingTitle">Reading Experience</h3>
+        <div class="setting-row">
+          <div><b id="fontTitle">Verse text size</b><small id="fontVal">18px</small></div>
+          <input id="fontRange" type="range" min="14" max="30" value="18">
+        </div>
+        <div class="setting-row" style="flex-direction:column;align-items:stretch">
+          <div><b id="fontFamilyTitle">Fonts</b><small id="fontFamilyDesc">Default లేదా మీకు నచ్చిన Telugu ఫాంట్</small></div>
+          <select id="fontDropdown" class="styled-select"></select>
+        </div>
+        <div class="setting-row">
+          <div><b id="spacingTitle">Line spacing</b><small>వాక్యాల మధ్య ఖాళీ</small></div>
+          <div class="chip-row" id="spacingChoices">
+            <button class="chip" data-lh="1.65">Tight</button>
+            <button class="chip active" data-lh="1.95">Normal</button>
+            <button class="chip" data-lh="2.3">Wide</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div><b>Keep basic highlights</b><small>Off = clear temp highlight on chapter change</small></div>
+          <button class="pillbtn" id="keepBasicToggle">OFF</button>
+        </div>
+        <div class="setting-row" style="flex-direction:column;align-items:flex-start">
+          <div><b id="themeTitle">Appearance</b><small>Hold ☾/☀ anytime for System / Themes</small></div>
+          <div class="theme-options" id="settingsThemeOptions"></div>
+        </div>
+        <div class="setting-row">
+          <div><b id="languageTitle">Interface language</b><small>తెలుగు / English</small></div>
+          <button class="pillbtn" id="languageSetting">తెలుగు</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="dataTitle">Backup & Data</h3>
+        <div class="setting-row">
+          <div><b>Export Backup</b><small>Bookmarks, Highlights & Notes (.json)</small></div>
+          <button class="secondary" id="exportBackupBtn">Export</button>
+        </div>
+        <div class="setting-row">
+          <div><b>Import Backup</b><small>Restore from backup file</small></div>
+          <button class="secondary" id="importBackupBtn">Import</button>
+          <input type="file" id="importBackupFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="setting-row">
+          <div><b>Bible Data</b><small id="bibleDataStatus">Ready</small></div>
+          <button class="secondary" id="chooseBibleSettings">Choose JSON</button>
+          <input type="file" id="bibleJsonFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="setting-row">
+          <div><b id="resetTitle">Reset position</b><small id="resetDesc">మొదటి అధ్యాయానికి తిరిగి వెళ్ళండి</small></div>
+          <button class="secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Highlight Brush Bar (appears on Hold-to-Highlight) -->
+<div class="brush-bar hidden" id="brushBar">
+  <span id="brushLabel">Highlight Mode</span>
+  <button class="bdot" data-bcol="basic" style="background:var(--accent)" title="Basic"></button>
+  <button class="bdot" data-bcol="yellow" style="background:#ffe27a" title="Yellow"></button>
+  <button class="bdot" data-bcol="green" style="background:#9cdda8" title="Green"></button>
+  <button class="bdot" data-bcol="blue" style="background:#91caff" title="Blue"></button>
+  <button class="bdot" data-bcol="pink" style="background:#ffabc9" title="Pink"></button>
+  <button class="bdot" data-bcol="purple" style="background:#c8a7ff" title="Purple"></button>
+  <button id="brushDoneBtn">Done</button>
+</div>
+
+<!-- Floating + Button (Notes tab) -->
+<button class="fab hidden" id="newNoteFab" aria-label="New Note">+</button>
+
+<!-- Bottom Nav -->
+<nav class="bottomnav" id="bottomnav">
+  <div class="navinner">
+    <button class="navitem active" data-nav="home"><span>⌂</span><i id="navHomeText">Read</i></button>
+    <button class="navitem" data-nav="search"><span>⌕</span><i id="navSearchText">Search</i></button>
+    <button class="navitem" data-nav="saved"><span>★</span><i id="navSavedText">Saved</i></button>
+    <button class="navitem" data-nav="settings"><span>⚙</span><i id="navSettingsText">Settings</i></button>
+  </div>
+</nav>
+
+<!-- Book / Chapter / Verse Picker (Tap Verse = Instant Action) -->
+<div class="modalback" id="pickerModal">
+  <div class="modal">
+    <div class="modalhead">
+      <div><h2 id="pickerTitle">Choose passage</h2><p id="pickerSub">Tap a verse to open immediately</p></div>
+      <button class="iconbtn" id="closePicker">×</button>
+    </div>
+    <div class="picker-tools">
+      <input id="bookFilterInput" type="search" placeholder="Filter books...">
+      <div class="chip-row" id="testamentFilter">
+        <button class="chip active" data-tf="all">All</button>
+        <button class="chip" data-tf="old">Old Testament</button>
+        <button class="chip" data-tf="new">New Testament</button>
+      </div>
+    </div>
+    <div class="modalbody">
+      <div class="pickcol" id="booksCol"></div>
+      <div class="pickcol" id="chaptersCol"></div>
+      <div class="pickcol" id="versesCol"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Verse Action Sheet (Tap Verse Number) -->
+<div class="modalback" id="verseActionModal">
+  <div class="action-sheet">
+    <div class="modalhead">
+      <h2 id="actionVerseTitle">Verse</h2>
+      <button class="iconbtn" id="closeVerseActions">×</button>
+    </div>
+    <div class="action-body">
+      <div class="action-buttons">
+        <button id="saveVerseAction">☆ Save</button>
+        <button id="copyVerseAction">⧉ Copy</button>
+        <button id="shareVerseAction">↗ Share</button>
+        <button id="addToNoteAction">✎ Add to Note</button>
+      </div>
+      <div class="color-palette" id="verseColors">
+        <button class="dot" data-color="yellow" aria-label="Yellow"></button>
+        <button class="dot" data-color="green" aria-label="Green"></button>
+        <button class="dot" data-color="blue" aria-label="Blue"></button>
+        <button class="dot" data-color="pink" aria-label="Pink"></button>
+        <button class="dot" data-color="purple" aria-label="Purple"></button>
+        <button class="secondary" id="clearVerseColor">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Google Keep-style Note Popup Editor -->
+<div class="modalback" id="noteModal">
+  <div class="note-modal">
+    <div class="modalhead">
+      <h2 id="noteModalTitle">New Note</h2>
+      <button class="iconbtn" id="closeNoteModal">×</button>
+    </div>
+    <div class="note-body">
+      <input id="noteTitle" class="note-field" placeholder="Title">
+      <input id="noteSpeaker" class="note-field" placeholder="Speaker">
+      <div class="note-row-2">
+        <input id="noteDate" type="date" class="note-field">
+        <input id="noteTime" type="time" class="note-field">
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="secondary" id="noteAddVerseBtn" style="flex:1">📖 Add Verse</button>
+      </div>
+      <textarea id="noteContent" class="note-textarea" placeholder="Speech notes / వాక్య గమనికలు..."></textarea>
+    </div>
+    <div class="note-foot">
+      <button class="danger hidden" id="deleteNoteBtn">Delete</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="secondary" id="cancelNoteBtn">Cancel</button>
+        <button class="primary" id="saveNoteBtn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let BIBLE = null;
+let bookIndex = 0, chapterIndex = 0, selectedVerse = 1;
+let pickerBook = 0, pickerChapter = 0, pickerVerse = 1, pickerTestament = "all", pickerMode = "jump";
+let page = "home", savedTab = "bookmarks", bmFilter = "all", searchFilter = "all";
+let language = localStorage.getItem("el_lang") || "te";
+let themeMode = localStorage.getItem("el_mode") || "system"; // system | light | dark
+let theme = localStorage.getItem("el_theme") || "light";
+let verseFont = localStorage.getItem("el_vfont") || "noto-sans";
+let keepBasic = localStorage.getItem("el_keep_basic") === "1";
+
+let bookmarks = JSON.parse(localStorage.getItem("el_bookmarks") || "[]");
+let highlights = JSON.parse(localStorage.getItem("el_highlights") || "{}"); // colored persistent
+let basicHighlights = new Set(); // temporary session basic highlights (cleared on chapter change unless keepBasic)
+let speechNotes = JSON.parse(localStorage.getItem("el_speech_notes") || "[]");
+let editingNoteId = null;
+
+// Highlight brush mode (activated by holding a verse)
+let brushMode = false;
+let brushColor = "basic";
+let activeVerse = 1;
+
+try {
+  const pos = JSON.parse(localStorage.getItem("el_position") || "null");
+  if (pos) { bookIndex = pos.bookIndex || 0; chapterIndex = pos.chapterIndex || 0; selectedVerse = pos.selectedVerse || 1; }
+} catch {}
+
+const THEMES = [
+  {id:"light", name:"Light", swatch:"#f7f5f0", bg:"#f7f5f0"},
+  {id:"dark", name:"Dark", swatch:"#1c211f", bg:"#121514"},
+  {id:"gold", name:"Gold", swatch:"#d4af37", bg:"#0c0c0b"},
+  {id:"purple", name:"Royal Purple", swatch:"#9d6bff", bg:"#120d1d"},
+  {id:"amber", name:"Amber", swatch:"#f59e0b", bg:"#18120a"},
+  {id:"silver", name:"Silver", swatch:"#c4cbd6", bg:"#111317"},
+  {id:"legacy", name:"Legacy", swatch:"#7a2e2e", bg:"#f5efe2"},
+  {id:"sepia", name:"Sepia", swatch:"#8b6038", bg:"#f3ead8"},
+  {id:"forest", name:"Forest", swatch:"#294535", bg:"#0f1c17"},
+  {id:"ocean", name:"Ocean", swatch:"#233b52", bg:"#0f1a28"}
+];
+
+const FONTS = [
+  {id:"default", label:"Default Browser Font", css:"system-ui,-apple-system,sans-serif"},
+  {id:"noto-sans", label:"నోటో సాన్స్ (Noto Sans Telugu)", css:'"Noto Sans Telugu",system-ui,sans-serif'},
+  {id:"noto-serif", label:"నోటో సెరిఫ్ (Noto Serif Telugu)", css:'"Noto Serif Telugu",Georgia,serif'},
+  {id:"tiro", label:"తిరో తెలుగు (Tiro Telugu)", css:'"Tiro Telugu",Georgia,serif'},
+  {id:"ramabhadra", label:"రామభద్ర (Ramabhadra)", css:'"Ramabhadra",sans-serif'},
+  {id:"mandali", label:"మండలి (Mandali)", css:'"Mandali",sans-serif'},
+  {id:"peddana", label:"పెద్దన (Peddana)", css:'"Peddana",serif'}
+];
+
+const i18n = {
+  te:{
+    read:"చదువు",search:"వెతుకు",saved:"సేవ్ చేసినవి",settings:"సెట్టింగ్స్",
+    reading:"పఠన అనుభవం",font:"అక్షరాల పరిమాణం",appearance:"థీమ్",lang:"యాప్ భాష",
+    data:"బ్యాకప్ & డేటా",bookmarks:"బుక్‌మార్క్స్",notes:"నోట్స్",
+    reset:"పఠన స్థానం రీసెట్",resetd:"మొదటి అధ్యాయానికి తిరిగి వెళ్ళండి",
+    choose:"గ్రంథ భాగాన్ని ఎంచుకోండి",chooseSub:"వచనం నొక్కితే వెంటనే తెరుచుకుంటుంది",
+    books:"పుస్తకాలు",chapters:"అధ్యాయాలు",verses:"వచనాలు",
+    first:"ఇది మొదటి అధ్యాయం",last:"ఇది చివరి అధ్యాయం",copied:"కాపీ అయింది",
+    noteSaved:"నోట్ సేవ్ అయింది",noItems:"ఇక్కడ ఇంకా ఏమీ లేవు",noResults:"ఫలితాలు లేవు",
+    confirmReset:"పఠన స్థానాన్ని మొదటికి మార్చాలా?",resetDone:"రీసెట్ అయింది",
+    save:"సేవ్",remove:"సేవ్ తీసివేయి"
+  },
+  en:{
+    read:"Read",search:"Search",saved:"Saved",settings:"Settings",
+    reading:"Reading Experience",font:"Verse text size",appearance:"Appearance",lang:"Interface language",
+    data:"Backup & Data",bookmarks:"Bookmarks",notes:"Notes",
+    reset:"Reset position",resetd:"Return to first chapter",
+    choose:"Choose passage",chooseSub:"Tap a verse to open immediately",
+    books:"Books",chapters:"Chapters",verses:"Verses",
+    first:"This is the first chapter",last:"This is the last chapter",copied:"Copied",
+    noteSaved:"Note saved",noItems:"Nothing saved here yet",noResults:"No results found",
+    confirmReset:"Reset reading position?",resetDone:"Position reset",
+    save:"Save",remove:"Remove"
+  }
+};
+const t = k => i18n[language][k] || k;
+const vKey = (b,c,v) => `${b}:${c}:${v}`;
+const currentBook = () => BIBLE.books[bookIndex];
+const currentChapter = () => currentBook().chapters[chapterIndex];
+const bookName = b => (language === "en" && b.name_en) ? b.name_en : b.name_te;
+
+function showToast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(showToast._t); showToast._t = setTimeout(()=>el.classList.remove("show"), 1900);
+}
+function savePos(){ localStorage.setItem("el_position", JSON.stringify({bookIndex, chapterIndex, selectedVerse})); }
+
+/* Theme & System Mode */
+const sysMedia = window.matchMedia("(prefers-color-scheme: dark)");
+function effectiveTheme(){
+  if(themeMode === "system") return sysMedia.matches ? "dark" : "light";
+  if(themeMode === "light" || themeMode === "dark") return themeMode;
+  return theme;
+}
+function applyTheme(){
+  const eff = effectiveTheme();
+  document.documentElement.dataset.theme = eff;
+  const thObj = THEMES.find(x=>x.id===eff) || THEMES[0];
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", thObj.bg);
+  const dark = ["dark","forest","ocean","gold","purple","amber","silver"].includes(eff);
+  $("themeBtn").textContent = dark ? "☀" : "☾";
+  localStorage.setItem("el_mode", themeMode);
+  localStorage.setItem("el_theme", theme);
+  document.querySelectorAll("[data-mode-choice]").forEach(b=>b.classList.toggle("active", b.dataset.modeChoice === themeMode));
+  document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active", themeMode === "custom" && b.dataset.themeChoice === theme));
+}
+sysMedia.addEventListener("change", ()=>{ if(themeMode === "system") applyTheme(); });
+
+function buildThemeMenus(){
+  const quick = $("themeQuickGrid"), set = $("settingsThemeOptions");
+  quick.innerHTML = ""; set.innerHTML = "";
+  THEMES.forEach(th=>{
+    const qb = document.createElement("button");
+    qb.dataset.themeChoice = th.id;
+    qb.innerHTML = `<span class="swatch" style="background:${th.swatch}"></span><span>${th.name}</span>`;
+    qb.onclick = ()=>{ theme = th.id; themeMode = (th.id==="light"||th.id==="dark") ? th.id : "custom"; applyTheme(); $("themePopover").classList.add("hidden"); };
+    quick.appendChild(qb);
+
+    const sb = document.createElement("button");
+    sb.dataset.themeChoice = th.id;
+    sb.textContent = th.name;
+    sb.onclick = ()=>{ theme = th.id; themeMode = (th.id==="light"||th.id==="dark") ? th.id : "custom"; applyTheme(); };
+    set.appendChild(sb);
+  });
+}
+
+function buildFontDropdown(){
+  const dd = $("fontDropdown"); dd.innerHTML = "";
+  FONTS.forEach(f=>{
+    const opt = document.createElement("option");
+    opt.value = f.id; opt.textContent = f.label;
+    dd.appendChild(opt);
+  });
+  dd.value = verseFont;
+  dd.onchange = ()=>{ verseFont = dd.value; applyVerseFont(); };
+}
+function applyVerseFont(){
+  const f = FONTS.find(x=>x.id===verseFont) || FONTS[0];
+  document.documentElement.style.setProperty("--verse-font", f.css);
+  localStorage.setItem("el_vfont", f.id);
+}
+
+function applyLanguage(){
+  $("langBtn").textContent = language === "te" ? "తెలుగు" : "EN";
+  $("languageSetting").textContent = language === "te" ? "తెలుగు" : "English";
+  $("navHomeText").textContent = t("read");
+  $("navSearchText").textContent = t("search");
+  $("navSavedText").textContent = t("saved");
+  $("navSettingsText").textContent = t("settings");
+  $("searchPageTitle").textContent = t("search");
+  $("savedPageTitle").textContent = t("saved");
+  $("settingsTitle").textContent = t("settings");
+  $("tabBookmarks").textContent = t("bookmarks");
+  $("tabNotes").textContent = t("notes");
+  $("readingTitle").textContent = t("reading");
+  $("fontTitle").textContent = t("font");
+  $("themeTitle").textContent = t("appearance");
+  $("languageTitle").textContent = t("lang");
+  $("dataTitle").textContent = t("data");
+  $("resetTitle").textContent = t("reset");
+  $("resetDesc").textContent = t("resetd");
+  $("pickerTitle").textContent = t("choose");
+  $("pickerSub").textContent = t("chooseSub");
+  $("keepBasicToggle").textContent = keepBasic ? "ON" : "OFF";
+}
+
+function syncBodyModalLock(){
+  const any = ["pickerModal","verseActionModal","noteModal"].some(id=>$(id).classList.contains("open"));
+  document.body.classList.toggle("modal-open", any);
+}
+
+/* IndexedDB (cached connection) */
+let _dbPromise = null;
+function openDB(){
+  if(!_dbPromise){
+    _dbPromise = new Promise((res,rej)=>{
+      const req = indexedDB.open("EthicalLawDB", 1);
+      req.onupgradeneeded = e => e.target.result.createObjectStore("kv");
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  return _dbPromise;
+}
+async function idbGet(key){
+  try{
+    const db = await openDB();
+    return new Promise((res,rej)=>{
+      const tx = db.transaction("kv","readonly").objectStore("kv").get(key);
+      tx.onsuccess = () => res(tx.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  }catch{return null;}
+}
+async function idbSet(key,val){
+  try{
+    const db = await openDB();
+    return new Promise((res,rej)=>{
+      const tx = db.transaction("kv","readwrite").objectStore("kv").put(val,key);
+      tx.onsuccess = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }catch{}
+}
+
+function applyBibleData(parsed, sourceLabel="JSON"){
+  if(!parsed || !Array.isArray(parsed.books) || !parsed.books.length) throw new Error("Invalid JSON");
+  BIBLE = parsed;
+  bookIndex = Math.min(bookIndex, BIBLE.books.length - 1);
+  chapterIndex = Math.min(chapterIndex, BIBLE.books[bookIndex].chapters.length - 1);
+  const total = BIBLE.books.reduce((n,b)=>n+b.chapters.length, 0);
+  $("bibleDataStatus").textContent = `${sourceLabel} · ${BIBLE.books.length} books · ${total} ch`;
+  $("appLoader").classList.add("done");
+  render();
+}
+
+/* Render Verses */
+function applyVerseHighlightClasses(row, k){
+  row.classList.remove("highlight-basic","highlight-yellow","highlight-green","highlight-blue","highlight-pink","highlight-purple");
+  if(highlights[k]) row.classList.add("highlight-" + highlights[k]);
+  else if(basicHighlights.has(k)) row.classList.add("highlight-basic");
+}
+
+function toggleHighlightByBrush(v){
+  const k = vKey(bookIndex, chapterIndex, v);
+  const row = $("verse-" + v);
+  if(brushColor === "basic"){
+    if(basicHighlights.has(k)) basicHighlights.delete(k);
+    else { basicHighlights.add(k); delete highlights[k]; localStorage.setItem("el_highlights", JSON.stringify(highlights)); }
+  } else {
+    if(highlights[k] === brushColor) delete highlights[k];
+    else { highlights[k] = brushColor; basicHighlights.delete(k); }
+    localStorage.setItem("el_highlights", JSON.stringify(highlights));
+  }
+  if(row) applyVerseHighlightClasses(row, k);
+}
+
+function setBrushMode(on, color){
+  brushMode = on;
+  if(color) brushColor = color;
+  $("brushBar").classList.toggle("hidden", !on);
+  document.querySelectorAll("#brushBar .bdot").forEach(d=>d.classList.toggle("active", d.dataset.bcol===brushColor));
+}
+
+function render(){
+  if(!BIBLE) return;
+  const b = currentBook(), ch = currentChapter();
+  $("bookName").textContent = bookName(b);
+  $("chapterNum").textContent = ch.chapter;
+  const list = $("verseList"); list.innerHTML = "";
+  const frag = document.createDocumentFragment();
+
+  ch.verses.forEach(v=>{
+    const row = document.createElement("div");
+    row.className = "verse"; row.id = "verse-" + v.verse;
+    const k = vKey(bookIndex, chapterIndex, v.verse);
+    applyVerseHighlightClasses(row, k);
+
+    const isBm = bookmarks.some(x=>x.b===bookIndex && x.c===chapterIndex && x.v===v.verse);
+    const n = document.createElement("button");
+    n.className = "verse-num"; n.textContent = v.verse;
+    n.onclick = e => {
+      e.stopPropagation();
+      selectedVerse = v.verse;
+      if(brushMode) toggleHighlightByBrush(v.verse);
+      else openVerseActions(v.verse);
+    };
+
+    const body = document.createElement("div"); body.className = "verse-text";
+    body.textContent = v.text;
+    if(isBm){
+      const dot = document.createElement("span"); dot.className = "verse-bm-dot"; dot.textContent = "★";
+      body.appendChild(dot);
+    }
+
+    // Hold verse -> Highlight + Brush Mode ON
+    let vHoldTimer = null, vDidHold = false;
+    const startVHold = () => {
+      vDidHold = false;
+      clearTimeout(vHoldTimer);
+      vHoldTimer = setTimeout(()=>{
+        vDidHold = true;
+        if(navigator.vibrate) navigator.vibrate(15);
+        setBrushMode(true, brushColor);
+        toggleHighlightByBrush(v.verse);
+      }, 420);
+    };
+    const cancelVHold = () => clearTimeout(vHoldTimer);
+    row.addEventListener("contextmenu", e => e.preventDefault());
+    row.addEventListener("pointerdown", startVHold);
+    row.addEventListener("pointerup", cancelVHold);
+    row.addEventListener("pointermove", cancelVHold);
+    row.addEventListener("pointercancel", cancelVHold);
+    row.addEventListener("click", () => {
+      if(vDidHold){ vDidHold = false; return; }
+      if(brushMode) toggleHighlightByBrush(v.verse);
+    });
+
+    row.append(n, body);
+    frag.appendChild(row);
+  });
+  list.appendChild(frag);
+  savePos();
+}
+
+/* Pinch-to-zoom Font Size on Verse List */
+let pinchDist = null, pinchStartFont = 18;
+$("verseList").addEventListener("touchstart", e=>{
+  if(e.touches.length === 2){
+    pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    pinchStartFont = parseFloat(localStorage.getItem("el_font") || "18");
+  }
+}, {passive:true});
+$("verseList").addEventListener("touchmove", e=>{
+  if(e.touches.length === 2 && pinchDist){
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const next = Math.max(14, Math.min(30, Math.round(pinchStartFont * (d / pinchDist))));
+    setFontSize(next);
+  }
+}, {passive:true});
+$("verseList").addEventListener("touchend", e=>{ if(e.touches.length < 2) pinchDist = null; }, {passive:true});
+
+/* Copy / Share */
+function getSingleVerseText(v){
+  const b = currentBook(), ch = currentChapter();
+  const vo = ch.verses.find(x=>x.verse===v);
+  return vo ? `${bookName(b)} ${ch.chapter}:${v} — ${vo.text}` : "";
+}
+async function copyText(str){
+  try{ await navigator.clipboard.writeText(str); showToast(t("copied")); }
+  catch{
+    const ta = document.createElement("textarea"); ta.value = str; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); showToast(t("copied"));
+  }
+}
+async function shareText(str){
+  if(navigator.share){ try{ await navigator.share({text:str}); }catch{} }
+  else copyText(str);
+}
+
+/* Verse Action Sheet */
+function openVerseActions(v){
+  activeVerse = v;
+  const k = vKey(bookIndex, chapterIndex, v);
+  const b = currentBook(), ch = currentChapter();
+  $("actionVerseTitle").textContent = `${bookName(b)} ${ch.chapter}:${v}`;
+  const isBm = bookmarks.some(x=>x.b===bookIndex && x.c===chapterIndex && x.v===v);
+  $("saveVerseAction").textContent = isBm ? `★ ${t("remove")}` : `☆ ${t("save")}`;
+  document.querySelectorAll("#verseColors .dot").forEach(d=>d.classList.toggle("active", highlights[k] === d.dataset.color));
+  $("verseActionModal").classList.add("open");
+  syncBodyModalLock();
+}
+function closeVerseActions(){ $("verseActionModal").classList.remove("open"); syncBodyModalLock(); }
+
+/* Navigation & Swipe */
+function moveChapter(delta){
+  if(!BIBLE) return;
+  let bi = bookIndex, ci = chapterIndex + delta;
+  if(ci < 0){
+    if(bi === 0){ showToast(t("first")); return; }
+    bi--; ci = BIBLE.books[bi].chapters.length - 1;
+  } else if(ci >= BIBLE.books[bi].chapters.length){
+    if(bi === BIBLE.books.length - 1){ showToast(t("last")); return; }
+    bi++; ci = 0;
+  }
+  bookIndex = bi; chapterIndex = ci; selectedVerse = 1;
+  if(!keepBasic) basicHighlights.clear();
+  setBrushMode(false);
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+let sx = 0, sy = 0;
+$("verseList").addEventListener("touchstart", e=>{
+  if(e.touches.length===1){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+}, {passive:true});
+$("verseList").addEventListener("touchend", e=>{
+  if(brushMode || !BIBLE || e.changedTouches.length!==1) return;
+  const dx = e.changedTouches[0].clientX - sx;
+  const dy = e.changedTouches[0].clientY - sy;
+  if(Math.abs(dx) > 78 && Math.abs(dy) < 42){
+    if(dx < 0) moveChapter(1); else moveChapter(-1);
+  }
+}, {passive:true});
+
+/* Auto-hide bars */
+let lastY = window.scrollY;
+window.addEventListener("scroll", ()=>{
+  if(document.body.classList.contains("modal-open")) return;
+  const y = window.scrollY;
+  const hide = (page === "home" && y > 95 && y > lastY + 8);
+  const show = (y < lastY - 8 || y < 60 || page !== "home");
+  if(hide){
+    $("topbar").classList.add("nav-hidden");
+    $("readerBar").classList.add("nav-hidden");
+    $("bottomnav").classList.add("nav-hidden");
+    closePopovers();
+  } else if(show){
+    $("topbar").classList.remove("nav-hidden");
+    $("readerBar").classList.remove("nav-hidden");
+    $("bottomnav").classList.remove("nav-hidden");
+  }
+  lastY = y;
+}, {passive:true});
+
+function closePopovers(){
+  $("fontPopover").classList.add("hidden");
+  $("themePopover").classList.add("hidden");
+  $("accountPopover").classList.add("hidden");
+}
+
+/* Page Switching */
+function showPage(which){
+  page = which;
+  ["home","search","saved","settings"].forEach(p=>$(p+"Page").classList.toggle("active", p === which));
+  document.querySelectorAll(".navitem").forEach(b=>b.classList.toggle("active", b.dataset.nav === which));
+  $("topbar").classList.remove("nav-hidden");
+  $("readerBar").classList.remove("nav-hidden");
+  $("bottomnav").classList.remove("nav-hidden");
+  closePopovers();
+  updateFabVisibility();
+  if(which === "saved") renderSavedPage();
+  if(which === "search") setTimeout(()=>$("bibleSearch").focus(), 120);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function updateFabVisibility(){
+  $("newNoteFab").classList.toggle("hidden", !(page === "saved" && savedTab === "notes"));
+}
+
+/* Picker (No Open Button: Tap Verse = instant jump or insert into note) */
+function openPicker(mode="jump"){
+  if(!BIBLE) return;
+  pickerMode = mode;
+  pickerBook = bookIndex; pickerChapter = chapterIndex; pickerVerse = selectedVerse;
+  $("bookFilterInput").value = "";
+  $("pickerSub").textContent = mode === "note" ? "Tap a verse to insert into note" : t("chooseSub");
+  buildPicker(true);
+  $("pickerModal").classList.add("open");
+  syncBodyModalLock();
+}
+function closePicker(){ $("pickerModal").classList.remove("open"); syncBodyModalLock(); }
+function buildPicker(scrollToSelected=false){
+  const q = $("bookFilterInput").value.trim().toLowerCase();
+  const bc = $("booksCol"), cc = $("chaptersCol"), vc = $("versesCol");
+  const hasFullCanon = BIBLE.books.length >= 66;
+  bc.innerHTML = `<div class="coltitle">${t("books")}</div>`;
+  cc.innerHTML = `<div class="coltitle">${t("chapters")}</div>`;
+  vc.innerHTML = `<div class="coltitle">${t("verses")}</div>`;
+
+  BIBLE.books.forEach((b,i)=>{
+    if(hasFullCanon && pickerTestament === "old" && i >= 39) return;
+    if(hasFullCanon && pickerTestament === "new" && i < 39) return;
+    if(q && !b.name_te.toLowerCase().includes(q) && !(b.name_en||"").toLowerCase().includes(q)) return;
+    const btn = document.createElement("button");
+    const testCls = hasFullCanon ? `testament-${i<39?"old":"new"}` : "";
+    btn.className = `pickrow ${testCls}${i===pickerBook?" selected":""}`;
+    btn.innerHTML = `<span class="serial">${String(i+1).padStart(2,"0")}</span><span>${bookName(b)}</span>`;
+    btn.onclick = ()=>{ pickerBook = i; pickerChapter = 0; pickerVerse = 1; buildPicker(false); };
+    bc.appendChild(btn);
+  });
+
+  const book = BIBLE.books[pickerBook];
+  book.chapters.forEach((c,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "pickrow center" + (i === pickerChapter ? " selected" : "");
+    btn.textContent = c.chapter;
+    btn.onclick = ()=>{ pickerChapter = i; pickerVerse = 1; buildPicker(false); };
+    cc.appendChild(btn);
+  });
+
+  const verses = book.chapters[pickerChapter].verses;
+  verses.forEach(v=>{
+    const btn = document.createElement("button");
+    btn.className = "pickrow center" + (v.verse === pickerVerse ? " selected" : "");
+    btn.textContent = v.verse;
+    btn.onclick = ()=>{
+      pickerVerse = v.verse;
+      closePicker();
+      if(pickerMode === "note"){
+        insertVerseIntoNote(pickerBook, pickerChapter, v.verse);
+      } else {
+        jumpTo(pickerBook, pickerChapter, v.verse, true);
+      }
+    };
+    vc.appendChild(btn);
+  });
+
+  if(scrollToSelected){
+    requestAnimationFrame(()=>{
+      [bc,cc,vc].forEach(col=>{
+        const sel = col.querySelector(".selected");
+        if(sel) sel.scrollIntoView({block:"center"});
+      });
+    });
+  }
+}
+
+function jumpTo(b,c,v,markBasic=false){
+  if(b !== bookIndex || c !== chapterIndex){
+    if(!keepBasic) basicHighlights.clear();
+  }
+  bookIndex = b; chapterIndex = c; selectedVerse = v;
+  const k = vKey(b,c,v);
+  if(markBasic && !highlights[k]) basicHighlights.add(k);
+  showPage("home"); render();
+  setTimeout(()=>{
+    const el = $("verse-" + v);
+    if(el){
+      el.classList.add("picker-highlight");
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      setTimeout(()=>el.classList.remove("picker-highlight"), 1500);
+    }
+  }, 80);
+}
+
+/* Search */
+function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function runSearch(){
+  if(!BIBLE) return;
+  const q = $("bibleSearch").value.trim();
+  const out = $("searchResults"), meta = $("searchMeta");
+  out.innerHTML = "";
+  if(q.length < 2){ meta.textContent = ""; return; }
+  const ql = q.toLowerCase();
+  const re = new RegExp(`(${escapeReg(q)})`, "gi");
+  const hasFullCanon = BIBLE.books.length >= 66;
+  let count = 0; const max = 80;
+  const frag = document.createDocumentFragment();
+  for(let b=0; b<BIBLE.books.length && count<max; b++){
+    if(hasFullCanon && searchFilter === "old" && b >= 39) continue;
+    if(hasFullCanon && searchFilter === "new" && b < 39) continue;
+    if(searchFilter === "book" && b !== bookIndex) continue;
+    const book = BIBLE.books[b];
+    for(let c=0; c<book.chapters.length && count<max; c++){
+      const ch = book.chapters[c];
+      for(const v of ch.verses){
+        if(v.text.toLowerCase().includes(ql)){
+          const btn = document.createElement("button");
+          btn.className = "result-item";
+          const safe = v.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          btn.innerHTML = `<small>${bookName(book)} ${ch.chapter}:${v.verse}</small><span>${safe.replace(re, '<mark class="hl">$1</mark>')}</span>`;
+          btn.onclick = ()=>jumpTo(b, c, v.verse, true);
+          frag.appendChild(btn); count++;
+          if(count >= max) break;
+        }
+      }
+    }
+  }
+  out.appendChild(frag);
+  meta.textContent = count ? `${count}${count===max?"+":""} matches` : t("noResults");
+}
+
+/* Saved Page: Bookmarks & Google Keep Notes */
+function renderSavedPage(){
+  $("bookmarksSection").classList.toggle("hidden", savedTab !== "bookmarks");
+  $("notesSection").classList.toggle("hidden", savedTab !== "notes");
+  updateFabVisibility();
+  if(savedTab === "bookmarks") renderBookmarks();
+  else renderKeepNotes();
+}
+
+function renderBookmarks(){
+  if(!BIBLE) return;
+  const out = $("savedBookmarksList"); out.innerHTML = "";
+  const seen = new Set();
+  const entries = [];
+
+  if(bmFilter === "all" || bmFilter === "saved"){
+    bookmarks.slice().reverse().forEach(bm=>{
+      const k = vKey(bm.b, bm.c, bm.v);
+      seen.add(k);
+      entries.push({b:bm.b, c:bm.c, v:bm.v, color:highlights[k]||null, isBm:true});
+    });
+  }
+  if(bmFilter !== "saved"){
+    Object.keys(highlights).forEach(k=>{
+      const col = highlights[k];
+      if(bmFilter !== "all" && bmFilter !== "colored" && col !== bmFilter) return;
+      if(seen.has(k) && bmFilter === "all") return;
+      const [b,c,v] = k.split(":").map(Number);
+      entries.push({b,c,v,color:col,isBm:bookmarks.some(x=>x.b===b&&x.c===c&&x.v===v)});
+    });
+  }
+
+  if(!entries.length){ out.innerHTML = `<div class="empty-state">${t("noItems")}</div>`; return; }
+  const cmap = {yellow:"#d4a615",green:"#3b9a50",blue:"#2d7ad4",pink:"#d64c86",purple:"#7b4cd4"};
+
+  entries.forEach(en=>{
+    const vo = BIBLE.books[en.b]?.chapters[en.c]?.verses.find(x=>x.verse===en.v);
+    if(!vo) return;
+    const div = document.createElement("div"); div.className = "saved-item";
+    const ref = `${bookName(BIBLE.books[en.b])} ${BIBLE.books[en.b].chapters[en.c].chapter}:${en.v}`;
+    const head = document.createElement("div"); head.className = "saved-item-head";
+    const title = document.createElement("b");
+    title.textContent = (en.color ? "● " : "★ ") + ref;
+    if(en.color) title.style.color = cmap[en.color] || "var(--accent)";
+    const del = document.createElement("button"); del.className = "secondary"; del.style.padding="4px 9px"; del.style.fontSize="11px"; del.textContent="✕";
+    del.onclick = e=>{
+      e.stopPropagation();
+      const k = vKey(en.b, en.c, en.v);
+      if(bmFilter === "saved" || (!en.color && en.isBm)){
+        bookmarks = bookmarks.filter(x=>!(x.b===en.b && x.c===en.c && x.v===en.v));
+        localStorage.setItem("el_bookmarks", JSON.stringify(bookmarks));
+      } else {
+        delete highlights[k]; localStorage.setItem("el_highlights", JSON.stringify(highlights));
+      }
+      renderBookmarks(); render();
+    };
+    head.append(title, del);
+    const txt = document.createElement("div"); txt.className = "saved-item-text"; txt.textContent = vo.text;
+    txt.onclick = ()=>jumpTo(en.b, en.c, en.v, true);
+    div.append(head, txt);
+    out.appendChild(div);
+  });
+}
+
+function renderKeepNotes(){
+  const grid = $("notesGrid"); grid.innerHTML = "";
+  const sorted = speechNotes.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(!sorted.length){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No notes yet. Tap <b>+</b> to add a speech note.</div>`;
+    return;
+  }
+  sorted.forEach(n=>{
+    const card = document.createElement("div"); card.className = "keep-card";
+    const title = document.createElement("div"); title.className = "keep-title";
+    title.textContent = n.title || "Untitled Note";
+    const meta = document.createElement("div"); meta.className = "keep-meta";
+    if(n.speaker) meta.innerHTML += `<span>👤 ${n.speaker}</span>`;
+    if(n.date) meta.innerHTML += `<span>📅 ${n.date}</span>`;
+    if(n.time) meta.innerHTML += `<span>⏰ ${n.time}</span>`;
+    const body = document.createElement("div"); body.className = "keep-body";
+    body.textContent = n.content || "";
+    card.append(title);
+    if(meta.innerHTML) card.append(meta);
+    if(n.content) card.append(body);
+    card.onclick = ()=>openNoteModal(n.id);
+    grid.appendChild(card);
+  });
+}
+
+function openNoteModal(id=null, prefillVerse=null){
+  editingNoteId = id;
+  const now = new Date();
+  if(id){
+    const n = speechNotes.find(x=>x.id===id);
+    if(!n) return;
+    $("noteModalTitle").textContent = "Edit Note";
+    $("noteTitle").value = n.title || "";
+    $("noteSpeaker").value = n.speaker || "";
+    $("noteDate").value = n.date || "";
+    $("noteTime").value = n.time || "";
+    $("noteContent").value = n.content || "";
+    $("deleteNoteBtn").classList.remove("hidden");
+  } else {
+    $("noteModalTitle").textContent = "New Note";
+    $("noteTitle").value = "";
+    $("noteSpeaker").value = "";
+    $("noteDate").value = now.toISOString().slice(0,10);
+    $("noteTime").value = now.toTimeString().slice(0,5);
+    $("noteContent").value = prefillVerse ? prefillVerse + "\n\n" : "";
+    $("deleteNoteBtn").classList.add("hidden");
+  }
+  $("noteModal").classList.add("open");
+  syncBodyModalLock();
+}
+function closeNoteModal(){ $("noteModal").classList.remove("open"); syncBodyModalLock(); }
+function insertVerseIntoNote(b,c,v){
+  const book = BIBLE.books[b], ch = book.chapters[c];
+  const vo = ch.verses.find(x=>x.verse===v);
+  if(!vo) return;
+  const block = `\n\n${bookName(book)} ${ch.chapter}:${v}\n"${vo.text}"\n`;
+  const ta = $("noteContent");
+  ta.value = (ta.value.trimEnd() + block).trimStart();
+  ta.scrollTop = ta.scrollHeight;
+  showToast("Verse added");
+}
+function saveCurrentNote(){
+  const title = $("noteTitle").value.trim();
+  const speaker = $("noteSpeaker").value.trim();
+  const date = $("noteDate").value;
+  const time = $("noteTime").value;
+  const content = $("noteContent").value.trim();
+  if(!title && !content){ showToast("Enter title or notes"); return; }
+  if(editingNoteId){
+    const n = speechNotes.find(x=>x.id===editingNoteId);
+    if(n){ Object.assign(n, {title, speaker, date, time, content, updatedAt:Date.now()}); }
+  } else {
+    speechNotes.push({id:"n_"+Date.now(), title, speaker, date, time, content, createdAt:Date.now(), updatedAt:Date.now()});
+  }
+  localStorage.setItem("el_speech_notes", JSON.stringify(speechNotes));
+  closeNoteModal();
+  if(page === "saved" && savedTab === "notes") renderKeepNotes();
+  showToast(t("noteSaved"));
+}
+
+/* Backup / Restore */
+function exportBackup(){
+  const data = {app:"Ethical Law", exportedAt:new Date().toISOString(), bookmarks, highlights, speechNotes};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "ethical-law-backup.json"; a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Backup downloaded");
+}
+function importBackup(file, inputEl){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(String(r.result));
+      if(Array.isArray(d.bookmarks)) bookmarks = d.bookmarks;
+      if(d.highlights && typeof d.highlights === "object") highlights = d.highlights;
+      if(Array.isArray(d.speechNotes)) speechNotes = d.speechNotes;
+      localStorage.setItem("el_bookmarks", JSON.stringify(bookmarks));
+      localStorage.setItem("el_highlights", JSON.stringify(highlights));
+      localStorage.setItem("el_speech_notes", JSON.stringify(speechNotes));
+      render();
+      if(page === "saved") renderSavedPage();
+      showToast("Backup restored");
+    }catch{ showToast("Invalid backup file"); }
+    if(inputEl) inputEl.value = "";
+  };
+  r.readAsText(file, "UTF-8");
+}
+
+/* Bible JSON Loader */
+function loadBibleFile(file, inputEl){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = async ()=>{
+    try{
+      const parsed = JSON.parse(String(r.result));
+      applyBibleData(parsed, file.name);
+      await idbSet("bible_json", parsed);
+    }catch{ showToast("Invalid Bible JSON"); }
+    if(inputEl) inputEl.value = "";
+  };
+  r.readAsText(file, "UTF-8");
+}
+async function initLoad(){
+  const cached = await idbGet("bible_json");
+  if(cached && Array.isArray(cached.books)){ applyBibleData(cached, "Offline Cache"); return; }
+  try{
+    const url = new URL("Ethical_Law_Bible_Data.json", document.baseURI);
+    const res = await fetch(url.href, {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const parsed = await res.json();
+    applyBibleData(parsed, "Ethical_Law_Bible_Data.json");
+    idbSet("bible_json", parsed);
+  }catch{
+    $("loaderSpinner").classList.add("hidden");
+    $("loaderText").textContent = "Unable to auto-load JSON";
+    $("loaderFallback").classList.remove("hidden");
+  }
+}
+
+/* Font size */
+function setFontSize(val){
+  document.documentElement.style.setProperty("--verse-size", val + "px");
+  $("fontRange").value = val; $("fontRangeQuick").value = val;
+  $("fontVal").textContent = val + "px"; $("fpVal").textContent = val + "px";
+  localStorage.setItem("el_font", val);
+}
+
+/* Topbar Bindings */
+let holdTimer = null, longPressed = false;
+const tb = $("themeBtn");
+tb.addEventListener("pointerdown", ()=>{
+  longPressed = false; clearTimeout(holdTimer);
+  holdTimer = setTimeout(()=>{ longPressed = true; closePopovers(); $("themePopover").classList.toggle("hidden"); }, 420);
+});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>tb.addEventListener(ev, ()=>clearTimeout(holdTimer)));
+tb.addEventListener("click", e=>{
+  if(longPressed){ e.preventDefault(); longPressed = false; return; }
+  closePopovers();
+  themeMode = effectiveTheme() === "dark" ? "light" : "dark";
+  theme = themeMode;
+  applyTheme();
+});
+
+document.querySelectorAll("[data-mode-choice]").forEach(b=>{
+  b.onclick = ()=>{ themeMode = b.dataset.modeChoice; applyTheme(); $("themePopover").classList.add("hidden"); };
+});
+
+$("fontBtn").onclick = e=>{ e.stopPropagation(); const open = $("fontPopover").classList.contains("hidden"); closePopovers(); if(open) $("fontPopover").classList.remove("hidden"); };
+$("accountBtn").onclick = e=>{ e.stopPropagation(); const open = $("accountPopover").classList.contains("hidden"); closePopovers(); if(open) $("accountPopover").classList.remove("hidden"); };
+$("acctExportBtn").onclick = ()=>{ closePopovers(); exportBackup(); };
+$("acctImportBtn").onclick = ()=>{ closePopovers(); $("importBackupFile").click(); };
+$("acctSyncBtn").onclick = ()=>{ closePopovers(); showToast("Drive Sync module (sync.js) will connect here"); };
+
+document.addEventListener("click", e=>{
+  if(!$("fontPopover").contains(e.target) && e.target !== $("fontBtn")) $("fontPopover").classList.add("hidden");
+  if(!$("themePopover").contains(e.target) && e.target !== $("themeBtn")) $("themePopover").classList.add("hidden");
+  if(!$("accountPopover").contains(e.target) && e.target !== $("accountBtn")) $("accountPopover").classList.add("hidden");
+});
+
+/* Escape closes modals/popovers */
+document.addEventListener("keydown", e=>{
+  if(e.key === "Escape"){
+    closePopovers(); closePicker(); closeVerseActions(); closeNoteModal(); setBrushMode(false);
+  }
+});
+
+/* Brush Bar */
+document.querySelectorAll("#brushBar .bdot").forEach(d=>{
+  d.onclick = ()=>setBrushMode(true, d.dataset.bcol);
+});
+$("brushDoneBtn").onclick = ()=>setBrushMode(false);
+
+/* General Bindings */
+$("passageSelectBtn").onclick = ()=>openPicker("jump");
+$("prevChapter").onclick = ()=>moveChapter(-1);
+$("nextChapter").onclick = ()=>moveChapter(1);
+$("closePicker").onclick = closePicker;
+$("pickerModal").onclick = e=>{ if(e.target === $("pickerModal")) closePicker(); };
+$("bookFilterInput").addEventListener("input", ()=>buildPicker(false));
+document.querySelectorAll("#testamentFilter .chip").forEach(b=>{
+  b.onclick = ()=>{
+    pickerTestament = b.dataset.tf;
+    document.querySelectorAll("#testamentFilter .chip").forEach(x=>x.classList.toggle("active", x===b));
+    buildPicker(false);
+  };
+});
+
+document.querySelectorAll(".navitem").forEach(b=>b.onclick=()=>showPage(b.dataset.nav));
+const toggleLang = ()=>{ language = language==="te" ? "en" : "te"; localStorage.setItem("el_lang", language); applyLanguage(); render(); };
+$("langBtn").onclick = toggleLang;
+$("languageSetting").onclick = toggleLang;
+
+/* Verse Actions */
+$("closeVerseActions").onclick = closeVerseActions;
+$("verseActionModal").onclick = e=>{ if(e.target === $("verseActionModal")) closeVerseActions(); };
+$("saveVerseAction").onclick = ()=>{
+  const ix = bookmarks.findIndex(x=>x.b===bookIndex && x.c===chapterIndex && x.v===activeVerse);
+  if(ix >= 0) bookmarks.splice(ix, 1); else bookmarks.push({b:bookIndex, c:chapterIndex, v:activeVerse});
+  localStorage.setItem("el_bookmarks", JSON.stringify(bookmarks));
+  render(); closeVerseActions();
+};
+$("copyVerseAction").onclick = ()=>{ copyText(getSingleVerseText(activeVerse)); closeVerseActions(); };
+$("shareVerseAction").onclick = ()=>{ shareText(getSingleVerseText(activeVerse)); closeVerseActions(); };
+$("addToNoteAction").onclick = ()=>{
+  const txt = getSingleVerseText(activeVerse);
+  closeVerseActions();
+  openNoteModal(null, txt);
+};
+$("clearVerseColor").onclick = ()=>{
+  const k = vKey(bookIndex, chapterIndex, activeVerse);
+  delete highlights[k]; basicHighlights.delete(k);
+  localStorage.setItem("el_highlights", JSON.stringify(highlights));
+  render(); closeVerseActions();
+};
+document.querySelectorAll("#verseColors [data-color]").forEach(b=>{
+  b.onclick = ()=>{
+    const k = vKey(bookIndex, chapterIndex, activeVerse);
+    highlights[k] = b.dataset.color; basicHighlights.delete(k);
+    localStorage.setItem("el_highlights", JSON.stringify(highlights));
+    render(); closeVerseActions();
+  };
+});
+
+/* Notes Modal */
+$("newNoteFab").onclick = ()=>openNoteModal(null);
+$("closeNoteModal").onclick = closeNoteModal;
+$("cancelNoteBtn").onclick = closeNoteModal;
+$("saveNoteBtn").onclick = saveCurrentNote;
+$("deleteNoteBtn").onclick = ()=>{
+  if(!editingNoteId) return;
+  if(confirm("Delete this note?")){
+    speechNotes = speechNotes.filter(x=>x.id!==editingNoteId);
+    localStorage.setItem("el_speech_notes", JSON.stringify(speechNotes));
+    closeNoteModal(); renderKeepNotes();
+  }
+};
+$("noteAddVerseBtn").onclick = ()=>openPicker("note");
+$("noteModal").onclick = e=>{ if(e.target === $("noteModal")) closeNoteModal(); };
+
+/* Search & Saved Filters */
+let sTimer;
+$("bibleSearch").addEventListener("input", ()=>{ clearTimeout(sTimer); sTimer = setTimeout(runSearch, 180); });
+$("clearSearchBtn").onclick = ()=>{ $("bibleSearch").value = ""; runSearch(); };
+document.querySelectorAll("#searchFilters .chip").forEach(b=>{
+  b.onclick = ()=>{
+    searchFilter = b.dataset.sfilter;
+    document.querySelectorAll("#searchFilters .chip").forEach(x=>x.classList.toggle("active", x===b));
+    runSearch();
+  };
+});
+document.querySelectorAll(".saved-tab").forEach(b=>{
+  b.onclick = ()=>{
+    savedTab = b.dataset.stab;
+    document.querySelectorAll(".saved-tab").forEach(x=>x.classList.toggle("active", x===b));
+    renderSavedPage();
+  };
+});
+document.querySelectorAll("#bmFilterRow .chip").forEach(b=>{
+  b.onclick = ()=>{
+    bmFilter = b.dataset.bmf;
+    document.querySelectorAll("#bmFilterRow .chip").forEach(x=>x.classList.toggle("active", x===b));
+    renderBookmarks();
+  };
+});
+
+/* Settings */
+$("fontRange").oninput = e=>setFontSize(e.target.value);
+$("fontRangeQuick").oninput = e=>setFontSize(e.target.value);
+document.querySelectorAll("#spacingChoices .chip").forEach(b=>{
+  b.onclick = ()=>{
+    document.documentElement.style.setProperty("--verse-lh", b.dataset.lh);
+    localStorage.setItem("el_lh", b.dataset.lh);
+    document.querySelectorAll("#spacingChoices .chip").forEach(x=>x.classList.toggle("active", x===b));
+  };
+});
+$("keepBasicToggle").onclick = ()=>{
+  keepBasic = !keepBasic;
+  localStorage.setItem("el_keep_basic", keepBasic ? "1" : "0");
+  $("keepBasicToggle").textContent = keepBasic ? "ON" : "OFF";
+};
+$("exportBackupBtn").onclick = exportBackup;
+$("importBackupBtn").onclick = ()=>$("importBackupFile").click();
+$("importBackupFile").addEventListener("change", e=>importBackup(e.target.files?.[0], e.target));
+$("chooseBibleLoader").onclick = ()=>$("bibleJsonFile").click();
+$("chooseBibleSettings").onclick = ()=>$("bibleJsonFile").click();
+$("bibleJsonFile").addEventListener("change", e=>loadBibleFile(e.target.files?.[0], e.target));
+$("resetBtn").onclick = ()=>{
+  if(confirm(t("confirmReset"))){
+    bookIndex = 0; chapterIndex = 0; selectedVerse = 1;
+    basicHighlights.clear(); savePos();
+    render(); showPage("home"); showToast(t("resetDone"));
+  }
+};
+
+/* Init */
+buildThemeMenus();
+buildFontDropdown();
+applyTheme();
+applyVerseFont();
+applyLanguage();
+setFontSize(localStorage.getItem("el_font") || "18");
+const savedLh = localStorage.getItem("el_lh") || "1.95";
+document.documentElement.style.setProperty("--verse-lh", savedLh);
+document.querySelectorAll("#spacingChoices .chip").forEach(x=>x.classList.toggle("active", x.dataset.lh===savedLh));
+initLoad();
+</script>
+</body>
+</html>
